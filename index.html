@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>맥스웰 방정식 - 인터랙티브 시뮬레이션</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0e1a;--bg2:#111827;--bg3:#1a1f35;--bg4:#232a42;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --blue:#3b82f6;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--purple:#8b5cf6;--rose:#f43f5e;--cyan:#06b6d4;
+  --border:#2d3748;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR',sans-serif;line-height:1.7;overflow-x:hidden;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 20px;}
+nav .nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;height:56px;overflow-x:auto;}
+nav a{color:var(--text2);text-decoration:none;font-size:0.85rem;padding:6px 14px;border-radius:8px;white-space:nowrap;transition:all .2s;}
+nav a:hover,nav a.active{color:var(--text);background:var(--bg3);}
+nav .logo{font-weight:700;color:var(--text);font-size:1rem;margin-right:auto;flex-shrink:0;}
+
+/* HERO */
+.hero{text-align:center;padding:100px 20px 80px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 30%,rgba(59,130,246,0.08) 0%,transparent 70%);}
+.hero h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:800;margin-bottom:16px;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;}
+.hero p{font-size:1.1rem;color:var(--text2);max-width:700px;margin:0 auto;position:relative;}
+.hero .unified{margin-top:32px;padding:24px;background:var(--bg3);border-radius:16px;display:inline-block;border:1px solid var(--border);position:relative;}
+
+/* SECTIONS */
+section.eq-section{max-width:1200px;margin:0 auto 60px;padding:40px 20px;}
+.section-header{margin-bottom:32px;}
+.section-number{font-size:5rem;font-weight:900;opacity:0.06;position:absolute;top:-20px;left:0;}
+.section-header{position:relative;}
+.section-header h2{font-size:1.8rem;font-weight:700;margin-bottom:4px;}
+.section-header .subtitle{color:var(--text3);font-size:0.95rem;}
+.section-tag{display:inline-block;padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:600;margin-bottom:12px;}
+
+.eq-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:24px;text-align:center;position:relative;overflow:hidden;}
+.eq-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;}
+.eq-box.electric::before{background:linear-gradient(90deg,var(--blue),var(--cyan));}
+.eq-box.magnetic::before{background:linear-gradient(90deg,var(--green),var(--cyan));}
+.eq-box.faraday::before{background:linear-gradient(90deg,var(--amber),var(--red));}
+.eq-box.ampere::before{background:linear-gradient(90deg,var(--purple),var(--blue));}
+.eq-box.wave::before{background:linear-gradient(90deg,var(--blue),var(--green),var(--purple));}
+.eq-forms{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+.eq-form-label{font-size:0.75rem;color:var(--text3);margin-bottom:4px;}
+
+.explanation{color:var(--text2);font-size:0.95rem;margin-bottom:24px;padding:16px 20px;background:var(--bg2);border-radius:12px;border-left:3px solid var(--border);}
+.explanation.electric{border-left-color:var(--blue);}
+.explanation.magnetic{border-left-color:var(--green);}
+.explanation.faraday{border-left-color:var(--amber);}
+.explanation.ampere{border-left-color:var(--purple);}
+.explanation.wave{border-left-color:var(--cyan);}
+
+/* SIMULATION */
+.sim-container{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;}
+.sim-canvas-wrap{flex:1;min-width:300px;position:relative;}
+.sim-canvas-wrap canvas{width:100%;border-radius:12px;background:var(--bg2);border:1px solid var(--border);display:block;cursor:crosshair;}
+.sim-controls{width:280px;flex-shrink:0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.sim-controls h3{font-size:0.9rem;font-weight:600;margin-bottom:16px;color:var(--text2);}
+.control-group{margin-bottom:16px;}
+.control-group label{display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text3);margin-bottom:6px;}
+.control-group label span{color:var(--text);font-weight:600;}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--bg4);outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--blue);cursor:pointer;border:2px solid var(--bg);box-shadow:0 0 8px rgba(59,130,246,0.4);}
+.btn{padding:8px 16px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);cursor:pointer;font-size:0.8rem;transition:all .2s;}
+.btn:hover{background:var(--bg4);border-color:var(--blue);}
+.btn.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.readout{background:var(--bg);border-radius:8px;padding:10px 14px;font-family:'Courier New',monospace;font-size:0.8rem;color:var(--cyan);margin-top:12px;border:1px solid var(--border);}
+
+/* SPLIT PANEL (Ampere-Maxwell) */
+.split-sim{display:flex;gap:24px;flex-wrap:wrap;}
+.split-sim .split-panel{flex:1;min-width:280px;}
+.split-sim .split-panel h4{text-align:center;font-size:0.9rem;color:var(--text2);margin-bottom:8px;}
+
+/* FOOTER */
+footer{text-align:center;padding:60px 20px;color:var(--text3);font-size:0.85rem;border-top:1px solid var(--border);margin-top:40px;}
+
+@media(max-width:768px){
+  .sim-container{flex-direction:column;}
+  .sim-controls{width:100%;}
+  .split-sim{flex-direction:column;}
+  nav .nav-inner{gap:4px;}
+  nav a{font-size:0.75rem;padding:4px 10px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="nav-inner">
+  <span class="logo">Maxwell</span>
+  <a href="#gauss-e">가우스(E)</a>
+  <a href="#gauss-b">가우스(B)</a>
+  <a href="#faraday">패러데이</a>
+  <a href="#ampere">앙페르-맥스웰</a>
+  <a href="#emwave">전자기파</a>
+</div>
+</nav>
+
+<div class="hero">
+  <h1>맥스웰 방정식</h1>
+  <p>전기, 자기, 빛을 하나로 통합하는 전자기학의 네 기둥.<br>각 방정식을 직접 실험하고 체험해 보세요.</p>
+  <div class="unified">
+    $$\nabla \cdot \vec{E} = \frac{\rho}{\varepsilon_0} \qquad \nabla \cdot \vec{B} = 0 \qquad \nabla \times \vec{E} = -\frac{\partial \vec{B}}{\partial t} \qquad \nabla \times \vec{B} = \mu_0\vec{J} + \mu_0\varepsilon_0\frac{\partial \vec{E}}{\partial t}$$
+  </div>
+</div>
+
+<!-- ===== SECTION 1: GAUSS ELECTRIC ===== -->
+<section class="eq-section" id="gauss-e">
+  <div class="section-header">
+    <span class="section-number">01</span>
+    <div class="section-tag" style="background:rgba(59,130,246,0.15);color:var(--blue);">전기장</div>
+    <h2>가우스 법칙 (전기장)</h2>
+    <div class="subtitle">Gauss's Law for Electricity</div>
+  </div>
+  <div class="eq-box electric">
+    <div class="eq-forms">
+      <div><div class="eq-form-label">적분형</div>$$\oint_S \vec{E} \cdot d\vec{A} = \frac{Q_{enc}}{\varepsilon_0}$$</div>
+      <div><div class="eq-form-label">미분형</div>$$\nabla \cdot \vec{E} = \frac{\rho}{\varepsilon_0}$$</div>
+    </div>
+  </div>
+  <div class="explanation electric">
+    <strong>의미:</strong> 닫힌 면을 통과하는 전기 선속(electric flux)은 그 면 안에 포함된 전하량에 비례합니다.
+    양전하에서 전기력선이 나오고, 음전하로 들어갑니다. 가우스 면 안의 전하가 많을수록 면을 관통하는 전기력선이 많아집니다.
+    <br><br><strong>실험:</strong> 전하를 드래그하여 이동하고, 슬라이더로 전하량과 가우스 면 크기를 조절해 보세요.
+  </div>
+  <div class="sim-container">
+    <div class="sim-canvas-wrap">
+      <canvas id="canvas-gauss-e" width="800" height="500"></canvas>
+    </div>
+    <div class="sim-controls">
+      <h3>제어판</h3>
+      <div class="control-group">
+        <label>전하량 (Q) <span id="val-ge-q">+5</span></label>
+        <input type="range" id="slider-ge-q" min="-10" max="10" value="5" step="1">
+      </div>
+      <div class="control-group">
+        <label>가우스 면 반지름 <span id="val-ge-r">120</span></label>
+        <input type="range" id="slider-ge-r" min="50" max="200" value="120" step="5">
+      </div>
+      <div class="control-group">
+        <label>전기력선 수 <span id="val-ge-lines">16</span></label>
+        <input type="range" id="slider-ge-lines" min="8" max="32" value="16" step="4">
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-ge-field">벡터장 표시</button>
+      </div>
+      <div class="readout" id="readout-ge">
+        Φ_E = Q / ε₀ = 계산 중...
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 2: GAUSS MAGNETIC ===== -->
+<section class="eq-section" id="gauss-b">
+  <div class="section-header">
+    <span class="section-number">02</span>
+    <div class="section-tag" style="background:rgba(16,185,129,0.15);color:var(--green);">자기장</div>
+    <h2>가우스 법칙 (자기장)</h2>
+    <div class="subtitle">Gauss's Law for Magnetism</div>
+  </div>
+  <div class="eq-box magnetic">
+    <div class="eq-forms">
+      <div><div class="eq-form-label">적분형</div>$$\oint_S \vec{B} \cdot d\vec{A} = 0$$</div>
+      <div><div class="eq-form-label">미분형</div>$$\nabla \cdot \vec{B} = 0$$</div>
+    </div>
+  </div>
+  <div class="explanation magnetic">
+    <strong>의미:</strong> 닫힌 면을 통과하는 자기 선속은 항상 0입니다. 이는 자기 홀극(magnetic monopole)이 존재하지 않음을 뜻합니다.
+    자기력선은 항상 닫힌 곡선을 이루며, N극에서 나와 S극으로 들어갑니다.
+    <br><br><strong>실험:</strong> 자석을 회전시키고 가우스 면을 이동시켜, 어떤 위치에서도 순 자속이 0임을 확인해 보세요.
+  </div>
+  <div class="sim-container">
+    <div class="sim-canvas-wrap">
+      <canvas id="canvas-gauss-b" width="800" height="500"></canvas>
+    </div>
+    <div class="sim-controls">
+      <h3>제어판</h3>
+      <div class="control-group">
+        <label>자석 세기 <span id="val-gb-str">5</span></label>
+        <input type="range" id="slider-gb-str" min="1" max="10" value="5" step="1">
+      </div>
+      <div class="control-group">
+        <label>자석 회전 (°) <span id="val-gb-rot">0</span></label>
+        <input type="range" id="slider-gb-rot" min="0" max="360" value="0" step="5">
+      </div>
+      <div class="control-group">
+        <label>가우스 면 반지름 <span id="val-gb-r">100</span></label>
+        <input type="range" id="slider-gb-r" min="40" max="180" value="100" step="5">
+      </div>
+      <div class="readout" id="readout-gb">
+        들어오는 선: 0 | 나가는 선: 0 | 순 자속: 0
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 3: FARADAY ===== -->
+<section class="eq-section" id="faraday">
+  <div class="section-header">
+    <span class="section-number">03</span>
+    <div class="section-tag" style="background:rgba(245,158,11,0.15);color:var(--amber);">전자기 유도</div>
+    <h2>패러데이 법칙</h2>
+    <div class="subtitle">Faraday's Law of Induction</div>
+  </div>
+  <div class="eq-box faraday">
+    <div class="eq-forms">
+      <div><div class="eq-form-label">적분형</div>$$\oint_C \vec{E} \cdot d\vec{l} = -\frac{d\Phi_B}{dt}$$</div>
+      <div><div class="eq-form-label">미분형</div>$$\nabla \times \vec{E} = -\frac{\partial \vec{B}}{\partial t}$$</div>
+    </div>
+  </div>
+  <div class="explanation faraday">
+    <strong>의미:</strong> 시간에 따라 변하는 자기 선속은 전기장(기전력, EMF)을 유도합니다.
+    이것이 발전기, 변압기, 무선 충전의 원리입니다. 렌츠 법칙에 의해 유도 전류는 자속 변화를 방해하는 방향으로 흐릅니다.
+    <br><br><strong>실험:</strong> 자석을 드래그하여 코일에 가까이/멀리 움직이거나, 자동 진동 모드를 켜서 유도 기전력을 관찰하세요.
+  </div>
+  <div class="sim-container">
+    <div class="sim-canvas-wrap">
+      <canvas id="canvas-faraday" width="800" height="500"></canvas>
+    </div>
+    <div class="sim-controls">
+      <h3>제어판</h3>
+      <div class="control-group">
+        <label>자석 세기 <span id="val-fa-str">5</span></label>
+        <input type="range" id="slider-fa-str" min="1" max="10" value="5" step="1">
+      </div>
+      <div class="control-group">
+        <label>코일 면적 <span id="val-fa-area">100</span></label>
+        <input type="range" id="slider-fa-area" min="40" max="160" value="100" step="10">
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-fa-osc">자동 진동</button>
+      </div>
+      <div class="control-group">
+        <label>진동 속도 <span id="val-fa-speed">3</span></label>
+        <input type="range" id="slider-fa-speed" min="1" max="8" value="3" step="1">
+      </div>
+      <div class="readout" id="readout-fa">
+        EMF = -dΦ/dt = 계산 중...
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 4: AMPERE-MAXWELL ===== -->
+<section class="eq-section" id="ampere">
+  <div class="section-header">
+    <span class="section-number">04</span>
+    <div class="section-tag" style="background:rgba(139,92,246,0.15);color:var(--purple);">변위 전류</div>
+    <h2>앙페르-맥스웰 법칙</h2>
+    <div class="subtitle">Ampere-Maxwell Law</div>
+  </div>
+  <div class="eq-box ampere">
+    <div class="eq-forms">
+      <div><div class="eq-form-label">적분형</div>$$\oint_C \vec{B} \cdot d\vec{l} = \mu_0\left(I + \varepsilon_0 \frac{d\Phi_E}{dt}\right)$$</div>
+      <div><div class="eq-form-label">미분형</div>$$\nabla \times \vec{B} = \mu_0\vec{J} + \mu_0\varepsilon_0\frac{\partial \vec{E}}{\partial t}$$</div>
+    </div>
+  </div>
+  <div class="explanation ampere">
+    <strong>의미:</strong> 전도 전류(I)와 시간에 따라 변하는 전기 선속(변위 전류)이 자기장을 만듭니다.
+    맥스웰이 추가한 변위 전류 항($\varepsilon_0 \frac{d\Phi_E}{dt}$)이 전자기파의 존재를 예측하는 핵심입니다.
+    <br><br><strong>실험:</strong> 왼쪽은 전도 전류, 오른쪽은 축전기의 변위 전류가 만드는 자기장을 비교해 보세요.
+  </div>
+  <div class="sim-container">
+    <div class="sim-canvas-wrap">
+      <div class="split-sim">
+        <div class="split-panel">
+          <h4>전도 전류 (I)</h4>
+          <canvas id="canvas-ampere-l" width="380" height="400"></canvas>
+        </div>
+        <div class="split-panel">
+          <h4>변위 전류 (ε₀ dΦ_E/dt)</h4>
+          <canvas id="canvas-ampere-r" width="380" height="400"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="sim-controls">
+      <h3>제어판</h3>
+      <div class="control-group">
+        <label>전도 전류 (I) <span id="val-am-i">5</span> A</label>
+        <input type="range" id="slider-am-i" min="1" max="10" value="5" step="1">
+      </div>
+      <div class="control-group">
+        <label>충전 속도 (dQ/dt) <span id="val-am-dq">5</span></label>
+        <input type="range" id="slider-am-dq" min="1" max="10" value="5" step="1">
+      </div>
+      <div class="control-group">
+        <label>애니메이션 속도 <span id="val-am-speed">3</span></label>
+        <input type="range" id="slider-am-speed" min="1" max="8" value="3" step="1">
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-am-charge">충전 중</button>
+      </div>
+      <div class="readout" id="readout-am">
+        B = μ₀I/(2πr) | B_d = μ₀ε₀(dΦ_E/dt)
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 5: EM WAVE ===== -->
+<section class="eq-section" id="emwave">
+  <div class="section-header">
+    <span class="section-number">05</span>
+    <div class="section-tag" style="background:rgba(6,182,212,0.15);color:var(--cyan);">전자기파</div>
+    <h2>전자기파의 전파</h2>
+    <div class="subtitle">Electromagnetic Wave Propagation</div>
+  </div>
+  <div class="eq-box wave">
+    <div class="eq-forms">
+      <div><div class="eq-form-label">파동 방정식</div>$$\frac{\partial^2 \vec{E}}{\partial x^2} = \mu_0\varepsilon_0\frac{\partial^2 \vec{E}}{\partial t^2}$$</div>
+      <div><div class="eq-form-label">빛의 속도</div>$$c = \frac{1}{\sqrt{\mu_0\varepsilon_0}} = 3 \times 10^8 \text{ m/s}$$</div>
+    </div>
+  </div>
+  <div class="explanation wave">
+    <strong>의미:</strong> 변하는 전기장이 자기장을 만들고, 변하는 자기장이 전기장을 만듭니다.
+    이 과정이 반복되며 빛의 속도로 전파하는 전자기파가 됩니다. 빛, 라디오파, X선 모두 전자기파입니다.
+    <br><br><strong>실험:</strong> 주파수와 진폭을 조절하고, E장과 B장을 각각 켜고 꺼 보세요.
+  </div>
+  <div class="sim-container">
+    <div class="sim-canvas-wrap">
+      <canvas id="canvas-emwave" width="900" height="500"></canvas>
+    </div>
+    <div class="sim-controls">
+      <h3>제어판</h3>
+      <div class="control-group">
+        <label>주파수 <span id="val-em-freq">3</span></label>
+        <input type="range" id="slider-em-freq" min="1" max="8" value="3" step="0.5">
+      </div>
+      <div class="control-group">
+        <label>진폭 <span id="val-em-amp">80</span></label>
+        <input type="range" id="slider-em-amp" min="20" max="120" value="80" step="5">
+      </div>
+      <div class="control-group">
+        <label>속도 <span id="val-em-speed">3</span></label>
+        <input type="range" id="slider-em-speed" min="1" max="8" value="3" step="1">
+      </div>
+      <div class="btn-row">
+        <button class="btn active" id="btn-em-e">E 전기장</button>
+        <button class="btn active" id="btn-em-b">B 자기장</button>
+        <button class="btn" id="btn-em-poynting">포인팅 벡터</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-em-pause">일시정지</button>
+      </div>
+      <div class="readout" id="readout-em">
+        λ = ? m | f = ? Hz | c = 3×10⁸ m/s
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  맥스웰 방정식 인터랙티브 시뮬레이션 &mdash; 전자기학의 아름다움을 체험하세요
+</footer>
+
+<script>
+// ============================================
+// UTILITIES
+// ============================================
+const TAU = Math.PI * 2;
+const PI = Math.PI;
+
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2, headSize = 8) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const angle = Math.atan2(dy, dx);
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.fillStyle = color;
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - headSize * Math.cos(angle - 0.4), y2 - headSize * Math.sin(angle - 0.4));
+  ctx.lineTo(x2 - headSize * Math.cos(angle + 0.4), y2 - headSize * Math.sin(angle + 0.4));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawDashedCircle(ctx, cx, cy, r, color, lw = 2) {
+  ctx.beginPath();
+  ctx.setLineDash([8, 6]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.arc(cx, cy, r, 0, TAU);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
+
+// ============================================
+// 1. GAUSS ELECTRIC
+// ============================================
+(function() {
+  const canvas = document.getElementById('canvas-gauss-e');
+  let { ctx, w, h } = setupCanvas(canvas);
+  const sliderQ = document.getElementById('slider-ge-q');
+  const sliderR = document.getElementById('slider-ge-r');
+  const sliderLines = document.getElementById('slider-ge-lines');
+  const valQ = document.getElementById('val-ge-q');
+  const valR = document.getElementById('val-ge-r');
+  const valLines = document.getElementById('val-ge-lines');
+  const readout = document.getElementById('readout-ge');
+  const btnField = document.getElementById('btn-ge-field');
+
+  let chargeX = w / 2, chargeY = h / 2;
+  let Q = 5, gaussR = 120, numLines = 16, showField = false;
+  let dragging = false;
+  let animId;
+
+  sliderQ.oninput = () => { Q = +sliderQ.value; valQ.textContent = (Q > 0 ? '+' : '') + Q; };
+  sliderR.oninput = () => { gaussR = +sliderR.value; valR.textContent = gaussR; };
+  sliderLines.oninput = () => { numLines = +sliderLines.value; valLines.textContent = numLines; };
+  btnField.onclick = () => { showField = !showField; btnField.classList.toggle('active', showField); };
+
+  canvas.addEventListener('mousedown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (Math.hypot(mx - chargeX, my - chargeY) < 30) dragging = true;
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const rect = canvas.getBoundingClientRect();
+    chargeX = e.clientX - rect.left;
+    chargeY = e.clientY - rect.top;
+  });
+  canvas.addEventListener('mouseup', () => dragging = false);
+  canvas.addEventListener('mouseleave', () => dragging = false);
+
+  // Touch
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches[0];
+    const mx = t.clientX - rect.left, my = t.clientY - rect.top;
+    if (Math.hypot(mx - chargeX, my - chargeY) < 40) dragging = true;
+  });
+  canvas.addEventListener('touchmove', (e) => {
+    if (!dragging) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches[0];
+    chargeX = t.clientX - rect.left;
+    chargeY = t.clientY - rect.top;
+  });
+  canvas.addEventListener('touchend', () => dragging = false);
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+
+    // Gaussian surface
+    drawDashedCircle(ctx, cx, cy, gaussR, 'rgba(6,182,212,0.5)', 2);
+    ctx.beginPath();
+    ctx.arc(cx, cy, gaussR, 0, TAU);
+    ctx.fillStyle = Q !== 0 ? (Q > 0 ? 'rgba(59,130,246,0.04)' : 'rgba(239,68,68,0.04)') : 'rgba(100,100,100,0.03)';
+    ctx.fill();
+
+    // Field lines
+    if (Q !== 0) {
+      const dir = Q > 0 ? 1 : -1;
+      const n = numLines;
+      const lineLen = 300;
+      for (let i = 0; i < n; i++) {
+        const angle = (TAU / n) * i;
+        const sx = chargeX + 15 * dir * Math.cos(angle);
+        const sy = chargeY + 15 * dir * Math.sin(angle);
+        const ex = chargeX + lineLen * Math.cos(angle);
+        const ey = chargeY + lineLen * Math.sin(angle);
+
+        const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+        const c = Q > 0 ? '59,130,246' : '239,68,68';
+        grad.addColorStop(0, `rgba(${c},0.9)`);
+        grad.addColorStop(1, `rgba(${c},0.1)`);
+
+        ctx.beginPath();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        // Arrowhead at midpoint
+        const mx = (sx + ex) / 2, my = (sy + ey) / 2;
+        const a = dir > 0 ? angle : angle + PI;
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(${c},0.7)`;
+        ctx.moveTo(mx + 6 * Math.cos(a), my + 6 * Math.sin(a));
+        ctx.lineTo(mx - 6 * Math.cos(a - 0.5), my - 6 * Math.sin(a - 0.5));
+        ctx.lineTo(mx - 6 * Math.cos(a + 0.5), my - 6 * Math.sin(a + 0.5));
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Vector field grid
+    if (showField && Q !== 0) {
+      const step = 40;
+      for (let gx = step; gx < w; gx += step) {
+        for (let gy = step; gy < h; gy += step) {
+          const dx = gx - chargeX, dy = gy - chargeY;
+          const r2 = dx * dx + dy * dy;
+          if (r2 < 400) continue;
+          const r = Math.sqrt(r2);
+          const E = Math.abs(Q) * 500 / r2;
+          const len = clamp(E * 5, 3, 18);
+          const ux = dx / r, uy = dy / r;
+          const dir = Q > 0 ? 1 : -1;
+          const alpha = clamp(E * 0.08, 0.1, 0.6);
+          drawArrow(ctx, gx, gy, gx + ux * len * dir, gy + uy * len * dir, `rgba(59,130,246,${alpha})`, 1, 4);
+        }
+      }
+    }
+
+    // Charge
+    const glow = ctx.createRadialGradient(chargeX, chargeY, 0, chargeX, chargeY, 30);
+    if (Q > 0) {
+      glow.addColorStop(0, 'rgba(16,185,129,0.8)');
+      glow.addColorStop(1, 'rgba(16,185,129,0)');
+    } else if (Q < 0) {
+      glow.addColorStop(0, 'rgba(244,63,94,0.8)');
+      glow.addColorStop(1, 'rgba(244,63,94,0)');
+    } else {
+      glow.addColorStop(0, 'rgba(148,163,184,0.5)');
+      glow.addColorStop(1, 'rgba(148,163,184,0)');
+    }
+    ctx.beginPath();
+    ctx.arc(chargeX, chargeY, 30, 0, TAU);
+    ctx.fillStyle = glow;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(chargeX, chargeY, 12, 0, TAU);
+    ctx.fillStyle = Q > 0 ? '#10b981' : Q < 0 ? '#f43f5e' : '#94a3b8';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(Q > 0 ? '+' : Q < 0 ? '−' : '0', chargeX, chargeY);
+
+    // Gaussian surface label
+    ctx.fillStyle = 'rgba(6,182,212,0.7)';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('가우스 면', cx + gaussR + 8, cy - 8);
+
+    // Readout
+    const dist = Math.hypot(chargeX - cx, chargeY - cy);
+    const enclosed = dist < gaussR ? Q : 0;
+    const flux = enclosed / 8.854e-12;
+    readout.textContent = `Φ_E = Q_enc/ε₀ = ${enclosed} / ε₀ = ${enclosed === 0 ? '0' : (flux > 0 ? '+' : '') + flux.toExponential(2)} N·m²/C`;
+    if (enclosed !== 0) {
+      readout.textContent += `\n면 안의 전하: ${enclosed > 0 ? '+' : ''}${enclosed} (전하가 면 안에 있음)`;
+    } else if (Q !== 0) {
+      readout.textContent += `\n면 안의 전하: 0 (전하가 면 밖에 있음)`;
+    }
+
+    animId = requestAnimationFrame(draw);
+  }
+
+  // Resize
+  function resize() {
+    const old = setupCanvas(canvas);
+    ctx = old.ctx; w = old.w; h = old.h;
+    chargeX = clamp(chargeX, 20, w - 20);
+    chargeY = clamp(chargeY, 20, h - 20);
+  }
+  window.addEventListener('resize', resize);
+
+  const obs = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { if (!animId) draw(); }
+    else { cancelAnimationFrame(animId); animId = null; }
+  }, { threshold: 0.1 });
+  obs.observe(canvas);
+})();
+
+// ============================================
+// 2. GAUSS MAGNETIC
+// ============================================
+(function() {
+  const canvas = document.getElementById('canvas-gauss-b');
+  let { ctx, w, h } = setupCanvas(canvas);
+  const sliderStr = document.getElementById('slider-gb-str');
+  const sliderRot = document.getElementById('slider-gb-rot');
+  const sliderR = document.getElementById('slider-gb-r');
+  const valStr = document.getElementById('val-gb-str');
+  const valRot = document.getElementById('val-gb-rot');
+  const valR = document.getElementById('val-gb-r');
+  const readout = document.getElementById('readout-gb');
+
+  let strength = 5, rotation = 0, gaussR = 100;
+  let gaussX = w * 0.65, gaussY = h * 0.5;
+  let dragging = false;
+  let animId;
+
+  sliderStr.oninput = () => { strength = +sliderStr.value; valStr.textContent = strength; };
+  sliderRot.oninput = () => { rotation = +sliderRot.value * PI / 180; valRot.textContent = sliderRot.value; };
+  sliderR.oninput = () => { gaussR = +sliderR.value; valR.textContent = gaussR; };
+
+  canvas.addEventListener('mousedown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (Math.hypot(mx - gaussX, my - gaussY) < gaussR + 20) dragging = true;
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const rect = canvas.getBoundingClientRect();
+    gaussX = e.clientX - rect.left;
+    gaussY = e.clientY - rect.top;
+  });
+  canvas.addEventListener('mouseup', () => dragging = false);
+  canvas.addEventListener('mouseleave', () => dragging = false);
+
+  // Touch
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches[0];
+    if (Math.hypot(t.clientX - rect.left - gaussX, t.clientY - rect.top - gaussY) < gaussR + 20) dragging = true;
+  });
+  canvas.addEventListener('touchmove', (e) => {
+    if (!dragging) return; e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches[0];
+    gaussX = t.clientX - rect.left; gaussY = t.clientY - rect.top;
+  });
+  canvas.addEventListener('touchend', () => dragging = false);
+
+  function dipoleField(x, y, mx, my) {
+    // mx, my: magnet center; returns Bx, By
+    const mcx = w / 2, mcy = h / 2;
+    const dx = x - mcx, dy = y - mcy;
+    const r2 = dx * dx + dy * dy;
+    if (r2 < 100) return [0, 0];
+    const r = Math.sqrt(r2);
+    const r5 = r2 * r2 * r;
+    const m = strength * 8000;
+    const mxx = m * Math.cos(rotation), myy = m * Math.sin(rotation);
+    const mdotr = mxx * dx + myy * dy;
+    const Bx = (3 * mdotr * dx / r5 - mxx / (r2 * r)) * 1e6;
+    const By = (3 * mdotr * dy / r5 - myy / (r2 * r)) * 1e6;
+    return [Bx, By];
+  }
+
+  function traceFieldLine(sx, sy, steps, stepSize) {
+    const pts = [{x: sx, y: sy}];
+    let x = sx, y = sy;
+    for (let i = 0; i < steps; i++) {
+      const [bx, by] = dipoleField(x, y);
+      const bm = Math.sqrt(bx * bx + by * by);
+      if (bm < 0.001) break;
+      x += (bx / bm) * stepSize;
+      y += (by / bm) * stepSize;
+      if (x < -50 || x > w + 50 || y < -50 || y > h + 50) break;
+      pts.push({x, y});
+    }
+    return pts;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const mcx = w / 2, mcy = h / 2;
+
+    // Draw magnet
+    ctx.save();
+    ctx.translate(mcx, mcy);
+    ctx.rotate(rotation);
+    const mw = 60, mh = 24;
+    // N pole (red)
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(0, -mh / 2, mw / 2, mh);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('N', mw / 4, 0);
+    // S pole (blue)
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(-mw / 2, -mh / 2, mw / 2, mh);
+    ctx.fillStyle = '#fff';
+    ctx.fillText('S', -mw / 4, 0);
+    ctx.restore();
+
+    // Field lines
+    const numFieldLines = Math.max(6, strength * 2);
+    const startDist = 35;
+    let linesIn = 0, linesOut = 0;
+
+    for (let i = 0; i < numFieldLines; i++) {
+      const angle = rotation + (TAU / numFieldLines) * i;
+      const sx = mcx + startDist * Math.cos(angle);
+      const sy = mcy + startDist * Math.sin(angle);
+      const pts = traceFieldLine(sx, sy, 400, 3);
+
+      if (pts.length < 3) continue;
+
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(16,185,129,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
+      ctx.stroke();
+
+      // Count crossings with Gaussian surface
+      for (let j = 1; j < pts.length; j++) {
+        const d0 = Math.hypot(pts[j-1].x - gaussX, pts[j-1].y - gaussY);
+        const d1 = Math.hypot(pts[j].x - gaussX, pts[j].y - gaussY);
+        if (d0 < gaussR && d1 >= gaussR) linesOut++;
+        if (d0 >= gaussR && d1 < gaussR) linesIn++;
+      }
+
+      // Also trace reverse
+      const pts2 = traceFieldLine(sx, sy, 400, -3);
+      if (pts2.length > 2) {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(16,185,129,0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(pts2[0].x, pts2[0].y);
+        for (let j = 1; j < pts2.length; j++) ctx.lineTo(pts2[j].x, pts2[j].y);
+        ctx.stroke();
+
+        for (let j = 1; j < pts2.length; j++) {
+          const d0 = Math.hypot(pts2[j-1].x - gaussX, pts2[j-1].y - gaussY);
+          const d1 = Math.hypot(pts2[j].x - gaussX, pts2[j].y - gaussY);
+          if (d0 < gaussR && d1 >= gaussR) linesOut++;
+          if (d0 >= gaussR && d1 < gaussR) linesIn++;
+        }
+      }
+    }
+
+    // Gaussian surface
+    drawDashedCircle(ctx, gaussX, gaussY, gaussR, 'rgba(6,182,212,0.6)', 2);
+    ctx.beginPath();
+    ctx.arc(gaussX, gaussY, gaussR, 0, TAU);
+    ctx.fillStyle = 'rgba(6,182,212,0.04)';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(6,182,212,0.7)';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('가우스 면 (드래그)', gaussX + gaussR + 8, gaussY - 8);
+
+    readout.textContent = `들어오는 선: ${linesIn} | 나가는 선: ${linesOut} | 순 자속: ${linesIn - linesOut} (항상 ≈ 0)`;
+    animId = requestAnimationFrame(draw);
+  }
+
+  function resize() {
+    const old = setupCanvas(canvas);
+    ctx = old.ctx; w = old.w; h = old.h;
+  }
+  window.addEventListener('resize', resize);
+
+  const obs = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { if (!animId) draw(); }
+    else { cancelAnimationFrame(animId); animId = null; }
+  }, { threshold: 0.1 });
+  obs.observe(canvas);
+})();
+
+// ============================================
+// 3. FARADAY'S LAW
+// ============================================
+(function() {
+  const canvas = document.getElementById('canvas-faraday');
+  let { ctx, w, h } = setupCanvas(canvas);
+  const sliderStr = document.getElementById('slider-fa-str');
+  const sliderArea = document.getElementById('slider-fa-area');
+  const sliderSpeed = document.getElementById('slider-fa-speed');
+  const valStr = document.getElementById('val-fa-str');
+  const valArea = document.getElementById('val-fa-area');
+  const valSpeed = document.getElementById('val-fa-speed');
+  const readout = document.getElementById('readout-fa');
+  const btnOsc = document.getElementById('btn-fa-osc');
+
+  let magnetStr = 5, coilSize = 100, oscSpeed = 3;
+  let magnetX = w * 0.3, magnetY = h / 2;
+  const coilX = w * 0.65, coilY = h / 2;
+  let dragging = false, oscillate = false;
+  let prevFlux = 0, emf = 0, time = 0;
+  let animId;
+
+  sliderStr.oninput = () => { magnetStr = +sliderStr.value; valStr.textContent = magnetStr; };
+  sliderArea.oninput = () => { coilSize = +sliderArea.value; valArea.textContent = coilSize; };
+  sliderSpeed.oninput = () => { oscSpeed = +sliderSpeed.value; valSpeed.textContent = oscSpeed; };
+  btnOsc.onclick = () => { oscillate = !oscillate; btnOsc.classList.toggle('active', oscillate); };
+
+  canvas.addEventListener('mousedown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (Math.hypot(mx - magnetX, my - magnetY) < 40) dragging = true;
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const rect = canvas.getBoundingClientRect();
+    magnetX = clamp(e.clientX - rect.left, 40, w - 40);
+  });
+  canvas.addEventListener('mouseup', () => dragging = false);
+  canvas.addEventListener('mouseleave', () => dragging = false);
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches[0];
+    if (Math.hypot(t.clientX - rect.left - magnetX, t.clientY - rect.top - magnetY) < 50) dragging = true;
+  });
+  canvas.addEventListener('touchmove', (e) => {
+    if (!dragging) return; e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    magnetX = clamp(e.touches[0].clientX - rect.left, 40, w - 40);
+  });
+  canvas.addEventListener('touchend', () => dragging = false);
+
+  function draw(ts) {
+    ctx.clearRect(0, 0, w, h);
+    time += 0.016;
+
+    if (oscillate && !dragging) {
+      magnetX = w * 0.35 + Math.sin(time * oscSpeed * 0.5) * (w * 0.25);
+    }
+
+    // Coil (ellipse perspective)
+    const coilW = coilSize * 0.3, coilH = coilSize;
+    ctx.beginPath();
+    ctx.ellipse(coilX, coilY, coilW, coilH, 0, 0, TAU);
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(217,119,6,0.06)';
+    ctx.fill();
+
+    // Coil label
+    ctx.fillStyle = '#d97706';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('코일', coilX, coilY + coilH + 20);
+
+    // Magnetic field lines through coil
+    const dist = Math.abs(magnetX - coilX);
+    const B = magnetStr * 2000 / Math.max(dist * dist, 100);
+    const flux = B * coilSize * coilSize * 0.001;
+
+    const numMagLines = Math.min(8, Math.floor(B * 2));
+    for (let i = 0; i < numMagLines; i++) {
+      const yOff = (i - numMagLines / 2 + 0.5) * (coilH * 1.5 / numMagLines);
+      const alpha = clamp(B * 0.3, 0.1, 0.6);
+      drawArrow(ctx, magnetX + 35, coilY + yOff, coilX + coilW + 20, coilY + yOff * 0.3, `rgba(16,185,129,${alpha})`, 1.5, 6);
+    }
+
+    // EMF computation
+    const dFlux = flux - prevFlux;
+    emf = -dFlux * 60;  // scale by framerate
+    prevFlux = flux;
+
+    // Induced current arrows on coil
+    const currentDir = emf > 0 ? 1 : emf < 0 ? -1 : 0;
+    const currentMag = Math.min(Math.abs(emf) * 0.5, 8);
+    if (currentDir !== 0) {
+      const numArrows = 8;
+      for (let i = 0; i < numArrows; i++) {
+        const angle = (TAU / numArrows) * i + time * currentDir * 3;
+        const px = coilX + coilW * Math.cos(angle);
+        const py = coilY + coilH * Math.sin(angle);
+        const tx = -coilW * Math.sin(angle) * currentDir;
+        const ty = coilH * Math.cos(angle) * currentDir;
+        const tm = Math.sqrt(tx * tx + ty * ty);
+        if (tm > 0) {
+          const len = clamp(currentMag, 3, 12);
+          drawArrow(ctx, px, py, px + (tx / tm) * len, py + (ty / tm) * len, `rgba(245,158,11,${clamp(currentMag * 0.15, 0.2, 0.8)})`, 2, 5);
+        }
+      }
+    }
+
+    // Magnet
+    ctx.save();
+    ctx.translate(magnetX, magnetY);
+    const mw = 50, mhh = 22;
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(0, -mhh, mw / 2, mhh * 2);
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(-mw / 2, -mhh, mw / 2, mhh * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-mw / 2, -mhh, mw, mhh * 2);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('N', mw / 4, 0);
+    ctx.fillText('S', -mw / 4, 0);
+    ctx.restore();
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('← 드래그 →', magnetX, magnetY + 35);
+
+    // EMF gauge
+    const gaugeX = w - 90, gaugeY = 70, gaugeR = 50;
+    ctx.beginPath();
+    ctx.arc(gaugeX, gaugeY, gaugeR, PI, 0);
+    ctx.strokeStyle = 'var(--border)';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#2d3748';
+    ctx.stroke();
+
+    // Gauge scale
+    for (let i = 0; i <= 10; i++) {
+      const a = PI + (PI / 10) * i;
+      const inner = gaugeR - 8, outer = gaugeR - 2;
+      ctx.beginPath();
+      ctx.moveTo(gaugeX + inner * Math.cos(a), gaugeY + inner * Math.sin(a));
+      ctx.lineTo(gaugeX + outer * Math.cos(a), gaugeY + outer * Math.sin(a));
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Needle
+    const emfNorm = clamp(emf / 50, -1, 1);
+    const needleAngle = PI + (PI / 2) * (1 + emfNorm);
+    ctx.beginPath();
+    ctx.moveTo(gaugeX, gaugeY);
+    ctx.lineTo(gaugeX + (gaugeR - 12) * Math.cos(needleAngle), gaugeY + (gaugeR - 12) * Math.sin(needleAngle));
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(gaugeX, gaugeY, 4, 0, TAU);
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('EMF', gaugeX, gaugeY + 16);
+
+    readout.textContent = `Φ_B = ${flux.toFixed(2)} | EMF = -dΦ/dt = ${emf.toFixed(2)} V | 전류 방향: ${currentDir > 0 ? '반시계' : currentDir < 0 ? '시계' : '없음'}`;
+
+    animId = requestAnimationFrame(draw);
+  }
+
+  function resize() {
+    const old = setupCanvas(canvas);
+    ctx = old.ctx; w = old.w; h = old.h;
+  }
+  window.addEventListener('resize', resize);
+
+  const obs = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { if (!animId) draw(); }
+    else { cancelAnimationFrame(animId); animId = null; }
+  }, { threshold: 0.1 });
+  obs.observe(canvas);
+})();
+
+// ============================================
+// 4. AMPERE-MAXWELL LAW
+// ============================================
+(function() {
+  const canvasL = document.getElementById('canvas-ampere-l');
+  const canvasR = document.getElementById('canvas-ampere-r');
+  let ctxL, wL, hL, ctxR, wR, hR;
+
+  function setupBoth() {
+    const l = setupCanvas(canvasL);
+    ctxL = l.ctx; wL = l.w; hL = l.h;
+    const r = setupCanvas(canvasR);
+    ctxR = r.ctx; wR = r.w; hR = r.h;
+  }
+  setupBoth();
+
+  const sliderI = document.getElementById('slider-am-i');
+  const sliderDQ = document.getElementById('slider-am-dq');
+  const sliderSpeed = document.getElementById('slider-am-speed');
+  const valI = document.getElementById('val-am-i');
+  const valDQ = document.getElementById('val-am-dq');
+  const valSpeed = document.getElementById('val-am-speed');
+  const readout = document.getElementById('readout-am');
+  const btnCharge = document.getElementById('btn-am-charge');
+
+  let current = 5, chargingRate = 5, speed = 3, charging = true;
+  let time = 0, animId;
+
+  sliderI.oninput = () => { current = +sliderI.value; valI.textContent = current; };
+  sliderDQ.oninput = () => { chargingRate = +sliderDQ.value; valDQ.textContent = chargingRate; };
+  sliderSpeed.oninput = () => { speed = +sliderSpeed.value; valSpeed.textContent = speed; };
+  btnCharge.onclick = () => {
+    charging = !charging;
+    btnCharge.textContent = charging ? '충전 중' : '방전 중';
+    btnCharge.classList.toggle('active', charging);
+  };
+
+  function drawLeft() {
+    ctxL.clearRect(0, 0, wL, hL);
+    const cx = wL / 2, cy = hL / 2;
+
+    // Wire
+    const wireGrad = ctxL.createLinearGradient(cx - 6, 0, cx + 6, 0);
+    wireGrad.addColorStop(0, '#92400e');
+    wireGrad.addColorStop(0.5, '#d97706');
+    wireGrad.addColorStop(1, '#92400e');
+    ctxL.fillStyle = wireGrad;
+    ctxL.fillRect(cx - 5, 0, 10, hL);
+
+    // Animated charges
+    const dir = charging ? -1 : 1;
+    const chargeSpacing = 30;
+    const offset = (time * speed * 30 * dir) % chargeSpacing;
+    for (let y = offset; y < hL; y += chargeSpacing) {
+      ctxL.beginPath();
+      ctxL.arc(cx, y, 3, 0, TAU);
+      ctxL.fillStyle = '#fbbf24';
+      ctxL.fill();
+    }
+
+    // Concentric B-field circles
+    const numCircles = Math.min(6, Math.floor(current * 0.8));
+    for (let i = 1; i <= numCircles; i++) {
+      const r = 25 + i * 30;
+      const alpha = clamp(current / (i * 3), 0.1, 0.5);
+      ctxL.beginPath();
+      ctxL.arc(cx, cy, r, 0, TAU);
+      ctxL.strokeStyle = `rgba(139,92,246,${alpha})`;
+      ctxL.lineWidth = 2;
+      ctxL.stroke();
+
+      // Direction arrows on circle
+      const numArrows = 4;
+      for (let j = 0; j < numArrows; j++) {
+        const a = (TAU / numArrows) * j + time * speed * 0.5;
+        const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+        const tx = -Math.sin(a), ty = Math.cos(a);
+        ctxL.beginPath();
+        ctxL.fillStyle = `rgba(139,92,246,${alpha + 0.1})`;
+        const hs = 5;
+        ctxL.moveTo(px + tx * hs, py + ty * hs);
+        ctxL.lineTo(px - tx * hs + ty * 3, py - ty * hs - tx * 3);
+        ctxL.lineTo(px - tx * hs - ty * 3, py - ty * hs + tx * 3);
+        ctxL.closePath();
+        ctxL.fill();
+      }
+    }
+
+    // Amperian loop
+    drawDashedCircle(ctxL, cx, cy, 80, 'rgba(6,182,212,0.6)', 2);
+    ctxL.fillStyle = 'rgba(6,182,212,0.6)';
+    ctxL.font = '11px sans-serif';
+    ctxL.textAlign = 'center';
+    ctxL.fillText('앙페르 루프', cx, cy + 95);
+
+    // Labels
+    ctxL.fillStyle = '#f59e0b';
+    ctxL.font = 'bold 13px sans-serif';
+    ctxL.textAlign = 'center';
+    ctxL.fillText(`I = ${current} A`, cx, hL - 20);
+
+    ctxL.fillStyle = '#8b5cf6';
+    ctxL.fillText('B⃗', cx + 80, cy - 85);
+
+    // Current direction arrow
+    drawArrow(ctxL, cx + 15, cy + 40, cx + 15, cy - 40, '#f59e0b', 2, 8);
+    ctxL.fillStyle = '#f59e0b';
+    ctxL.font = '11px sans-serif';
+    ctxL.fillText('I', cx + 25, cy);
+  }
+
+  function drawRight() {
+    ctxR.clearRect(0, 0, wR, hR);
+    const cx = wR / 2, cy = hR / 2;
+    const plateW = wR * 0.6, plateH = 10, gap = 80;
+
+    // Capacitor plates
+    ctxR.fillStyle = '#64748b';
+    ctxR.fillRect(cx - plateW / 2, cy - gap / 2 - plateH, plateW, plateH);
+    ctxR.fillRect(cx - plateW / 2, cy + gap / 2, plateW, plateH);
+
+    // Plate labels
+    ctxR.fillStyle = '#94a3b8';
+    ctxR.font = '11px sans-serif';
+    ctxR.textAlign = 'center';
+    ctxR.fillText(charging ? '+' : '−', cx, cy - gap / 2 - plateH - 8);
+    ctxR.fillText(charging ? '−' : '+', cx, cy + gap / 2 + plateH + 14);
+
+    // Wire connections
+    ctxR.strokeStyle = '#92400e';
+    ctxR.lineWidth = 4;
+    ctxR.beginPath();
+    ctxR.moveTo(cx, 0);
+    ctxR.lineTo(cx, cy - gap / 2 - plateH);
+    ctxR.stroke();
+    ctxR.beginPath();
+    ctxR.moveTo(cx, cy + gap / 2 + plateH);
+    ctxR.lineTo(cx, hR);
+    ctxR.stroke();
+
+    // Animated charges in wires
+    const dir = charging ? -1 : 1;
+    const offset = (time * speed * 30 * dir) % 30;
+    for (let y = offset; y < cy - gap / 2 - plateH; y += 30) {
+      ctxR.beginPath();
+      ctxR.arc(cx, y, 3, 0, TAU);
+      ctxR.fillStyle = '#fbbf24';
+      ctxR.fill();
+    }
+    for (let y = cy + gap / 2 + plateH + offset; y < hR; y += 30) {
+      ctxR.beginPath();
+      ctxR.arc(cx, y, 3, 0, TAU);
+      ctxR.fillStyle = '#fbbf24';
+      ctxR.fill();
+    }
+
+    // Electric field between plates (time-varying)
+    const eFieldStrength = chargingRate * (0.5 + 0.5 * Math.sin(time * speed * 0.8));
+    const numELines = Math.max(3, Math.floor(eFieldStrength * 1.5));
+    const eSpacing = plateW * 0.7 / (numELines + 1);
+    for (let i = 0; i < numELines; i++) {
+      const ex = cx - plateW * 0.35 + eSpacing * (i + 1);
+      const alpha = clamp(eFieldStrength * 0.12, 0.15, 0.7);
+      const eDir = charging ? 1 : -1;
+      drawArrow(ctxR, ex, cy - gap / 2 + 5, ex, cy + gap / 2 - 5, `rgba(59,130,246,${alpha})`, 2, 6);
+    }
+    ctxR.fillStyle = 'rgba(59,130,246,0.7)';
+    ctxR.font = '11px sans-serif';
+    ctxR.textAlign = 'left';
+    ctxR.fillText('E⃗ (시변 전기장)', cx + plateW / 2 - 30, cy);
+
+    // Displacement current B-field circles between plates
+    const numBCircles = Math.min(4, Math.floor(chargingRate * 0.5));
+    for (let i = 1; i <= numBCircles; i++) {
+      const r = 10 + i * 15;
+      const alpha = clamp(eFieldStrength * 0.08 / i, 0.08, 0.4);
+      ctxR.beginPath();
+      ctxR.arc(cx, cy, r, 0, TAU);
+      ctxR.strokeStyle = `rgba(139,92,246,${alpha})`;
+      ctxR.lineWidth = 1.5;
+      ctxR.stroke();
+
+      // Direction arrows
+      const na = 3;
+      for (let j = 0; j < na; j++) {
+        const a = (TAU / na) * j + time * speed * 0.5;
+        const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+        const tx = -Math.sin(a), ty = Math.cos(a);
+        ctxR.beginPath();
+        ctxR.fillStyle = `rgba(139,92,246,${alpha + 0.1})`;
+        const hs = 4;
+        ctxR.moveTo(px + tx * hs, py + ty * hs);
+        ctxR.lineTo(px - tx * hs + ty * 2.5, py - ty * hs - tx * 2.5);
+        ctxR.lineTo(px - tx * hs - ty * 2.5, py - ty * hs + tx * 2.5);
+        ctxR.closePath();
+        ctxR.fill();
+      }
+    }
+
+    ctxR.fillStyle = '#8b5cf6';
+    ctxR.font = 'bold 12px sans-serif';
+    ctxR.textAlign = 'center';
+    ctxR.fillText('B⃗ (변위 전류)', cx, cy + gap / 2 + plateH + 30);
+
+    // Amperian loop between plates
+    drawDashedCircle(ctxR, cx, cy, 55, 'rgba(6,182,212,0.5)', 1.5);
+    ctxR.fillStyle = 'rgba(6,182,212,0.5)';
+    ctxR.font = '10px sans-serif';
+    ctxR.fillText('앙페르 루프', cx, cy + 70);
+  }
+
+  function draw() {
+    time += 0.016;
+    drawLeft();
+    drawRight();
+
+    const B_cond = (4 * PI * 1e-7 * current / (2 * PI * 0.08)).toExponential(2);
+    readout.textContent = `전도전류: B = μ₀I/(2πr) = ${B_cond} T | 변위전류: ε₀(dΦ_E/dt) → 동일한 B 생성`;
+
+    animId = requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', setupBoth);
+
+  const obs = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { if (!animId) draw(); }
+    else { cancelAnimationFrame(animId); animId = null; }
+  }, { threshold: 0.1 });
+  obs.observe(canvasL);
+})();
+
+// ============================================
+// 5. EM WAVE
+// ============================================
+(function() {
+  const canvas = document.getElementById('canvas-emwave');
+  let { ctx, w, h } = setupCanvas(canvas);
+  const sliderFreq = document.getElementById('slider-em-freq');
+  const sliderAmp = document.getElementById('slider-em-amp');
+  const sliderSpeed = document.getElementById('slider-em-speed');
+  const valFreq = document.getElementById('val-em-freq');
+  const valAmp = document.getElementById('val-em-amp');
+  const valSpeed = document.getElementById('val-em-speed');
+  const readout = document.getElementById('readout-em');
+  const btnE = document.getElementById('btn-em-e');
+  const btnB = document.getElementById('btn-em-b');
+  const btnPoynting = document.getElementById('btn-em-poynting');
+  const btnPause = document.getElementById('btn-em-pause');
+
+  let freq = 3, amp = 80, speed = 3;
+  let showE = true, showB = true, showPoynting = false, paused = false;
+  let time = 0, animId;
+
+  sliderFreq.oninput = () => { freq = +sliderFreq.value; valFreq.textContent = freq; };
+  sliderAmp.oninput = () => { amp = +sliderAmp.value; valAmp.textContent = amp; };
+  sliderSpeed.oninput = () => { speed = +sliderSpeed.value; valSpeed.textContent = speed; };
+  btnE.onclick = () => { showE = !showE; btnE.classList.toggle('active', showE); };
+  btnB.onclick = () => { showB = !showB; btnB.classList.toggle('active', showB); };
+  btnPoynting.onclick = () => { showPoynting = !showPoynting; btnPoynting.classList.toggle('active', showPoynting); };
+  btnPause.onclick = () => { paused = !paused; btnPause.textContent = paused ? '재생' : '일시정지'; btnPause.classList.toggle('active', paused); };
+
+  // 3D projection (oblique)
+  function proj(x3, y3, z3) {
+    const angle = 0.5; // ~30 degrees
+    const sx = x3 + z3 * Math.cos(angle) * 0.4;
+    const sy = y3 - z3 * Math.sin(angle) * 0.4;
+    return [sx, sy];
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    if (!paused) time += 0.016;
+
+    const cx = 80, cy = h / 2;
+    const length = w - 160;
+    const k = freq * 0.03;
+    const omega = speed * 2;
+
+    // Propagation axis
+    ctx.beginPath();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+    ctx.lineWidth = 1;
+    const [ax1, ay1] = proj(cx, cy, 0);
+    const [ax2, ay2] = proj(cx + length, cy, 0);
+    ctx.moveTo(ax1, ay1);
+    ctx.lineTo(ax2, ay2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Axis labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    const [lx, ly] = proj(cx + length + 15, cy, 0);
+    ctx.fillText('x (전파 방향)', lx, ly + 4);
+
+    // Draw E wave (in y direction - vertical)
+    if (showE) {
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(59,130,246,0.8)';
+      ctx.lineWidth = 2;
+      let first = true;
+      for (let i = 0; i <= length; i += 2) {
+        const x3 = cx + i;
+        const e = amp * Math.sin(k * i - omega * time);
+        const [sx, sy] = proj(x3, cy - e, 0);
+        if (first) { ctx.moveTo(sx, sy); first = false; }
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // E-field ribbon (filled)
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(59,130,246,0.08)';
+      const [start] = [proj(cx, cy, 0)];
+      ctx.moveTo(start[0], start[1]);
+      for (let i = 0; i <= length; i += 2) {
+        const e = amp * Math.sin(k * i - omega * time);
+        const [sx, sy] = proj(cx + i, cy - e, 0);
+        ctx.lineTo(sx, sy);
+      }
+      for (let i = length; i >= 0; i -= 2) {
+        const [sx, sy] = proj(cx + i, cy, 0);
+        ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // E vectors at intervals
+      for (let i = 0; i <= length; i += 30) {
+        const e = amp * Math.sin(k * i - omega * time);
+        if (Math.abs(e) > 5) {
+          const [bx, by] = proj(cx + i, cy, 0);
+          const [tx, ty] = proj(cx + i, cy - e, 0);
+          drawArrow(ctx, bx, by, tx, ty, 'rgba(59,130,246,0.4)', 1, 4);
+        }
+      }
+
+      ctx.fillStyle = '#3b82f6';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'left';
+      const [elx, ely] = proj(cx - 10, cy - amp - 15, 0);
+      ctx.fillText('E⃗', elx, ely);
+    }
+
+    // Draw B wave (in z direction - depth)
+    if (showB) {
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(16,185,129,0.8)';
+      ctx.lineWidth = 2;
+      let first = true;
+      for (let i = 0; i <= length; i += 2) {
+        const x3 = cx + i;
+        const b = amp * 0.7 * Math.sin(k * i - omega * time);
+        const [sx, sy] = proj(x3, cy, b);
+        if (first) { ctx.moveTo(sx, sy); first = false; }
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // B-field ribbon
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(16,185,129,0.06)';
+      const [start2] = [proj(cx, cy, 0)];
+      ctx.moveTo(start2[0], start2[1]);
+      for (let i = 0; i <= length; i += 2) {
+        const b = amp * 0.7 * Math.sin(k * i - omega * time);
+        const [sx, sy] = proj(cx + i, cy, b);
+        ctx.lineTo(sx, sy);
+      }
+      for (let i = length; i >= 0; i -= 2) {
+        const [sx, sy] = proj(cx + i, cy, 0);
+        ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // B vectors at intervals
+      for (let i = 0; i <= length; i += 30) {
+        const b = amp * 0.7 * Math.sin(k * i - omega * time);
+        if (Math.abs(b) > 5) {
+          const [bx, by] = proj(cx + i, cy, 0);
+          const [tx, ty] = proj(cx + i, cy, b);
+          drawArrow(ctx, bx, by, tx, ty, 'rgba(16,185,129,0.4)', 1, 4);
+        }
+      }
+
+      ctx.fillStyle = '#10b981';
+      ctx.font = 'bold 14px sans-serif';
+      const [blx, bly] = proj(cx - 10, cy, amp * 0.7 + 15);
+      ctx.fillText('B⃗', blx, bly);
+    }
+
+    // Poynting vector
+    if (showPoynting) {
+      for (let i = 20; i <= length; i += 50) {
+        const e = amp * Math.sin(k * i - omega * time);
+        const b = amp * 0.7 * Math.sin(k * i - omega * time);
+        const s = Math.abs(e * b) / (amp * amp * 0.7);
+        if (s > 0.1) {
+          const [px, py] = proj(cx + i, cy, 0);
+          const [px2, py2] = proj(cx + i + s * 25, cy, 0);
+          drawArrow(ctx, px, py, px2, py2, `rgba(245,158,11,${clamp(s * 0.6, 0.2, 0.7)})`, 2, 6);
+        }
+      }
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('S⃗ = E⃗ × B⃗ (포인팅 벡터)', w - 20, h - 20);
+    }
+
+    // Wavelength annotation
+    const lambda = TAU / k;
+    if (lambda < length) {
+      const [wx1, wy1] = proj(cx + 10, cy + amp + 25, 0);
+      const [wx2, wy2] = proj(cx + 10 + lambda, cy + amp + 25, 0);
+      ctx.beginPath();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.moveTo(wx1, wy1 - 5);
+      ctx.lineTo(wx1, wy1 + 5);
+      ctx.moveTo(wx1, wy1);
+      ctx.lineTo(wx2, wy2);
+      ctx.moveTo(wx2, wy2 - 5);
+      ctx.lineTo(wx2, wy2 + 5);
+      ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('λ', (wx1 + wx2) / 2, wy1 + 18);
+    }
+
+    // Speed of light
+    ctx.fillStyle = '#64748b';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('c = 1/√(μ₀ε₀) = 3×10⁸ m/s', 20, h - 15);
+
+    const lambdaVal = (TAU / k * 0.01).toFixed(1);
+    readout.textContent = `λ = ${lambdaVal} (상대 단위) | f = ${freq} | E⊥B⊥전파방향 | c = 3×10⁸ m/s`;
+
+    animId = requestAnimationFrame(draw);
+  }
+
+  function resize() {
+    const old = setupCanvas(canvas);
+    ctx = old.ctx; w = old.w; h = old.h;
+  }
+  window.addEventListener('resize', resize);
+
+  const obs = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { if (!animId) draw(); }
+    else { cancelAnimationFrame(animId); animId = null; }
+  }, { threshold: 0.1 });
+  obs.observe(canvas);
+})();
+
+// ============================================
+// NAV SCROLL SPY
+// ============================================
+(function() {
+  const navLinks = document.querySelectorAll('nav a');
+  const sections = document.querySelectorAll('section.eq-section');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const link = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(s => obs.observe(s));
+})();
+</script>
+</body>
+</html>
